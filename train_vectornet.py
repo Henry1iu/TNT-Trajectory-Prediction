@@ -107,8 +107,8 @@ if __name__ == "__main__":
 
     parser.add_argument("-c", "--with_cuda", action="store_true", default=True,
                         help="training with CUDA: true, or false")
-    # parser.add_argument("-cd", "--cuda_device", type=int, nargs='+', default=[],
-    #                     help="CUDA device ids")
+    parser.add_argument("-cd", "--cuda_device", type=int, default=None,
+                        help="CUDA device id")
     parser.add_argument("-m", "--multi_gpu", action="store_true", default=False,
                         help="training with distributed data parallel: true, or false")
     parser.add_argument("-r", "--local_rank", default=0, type=int,
@@ -133,4 +133,7 @@ if __name__ == "__main__":
     parser.add_argument("-rm", "--resume_model", type=str, help="resume a model state for fine-tune")
 
     args = parser.parse_args()
-    train(args.local_rank, args)
+    n_gpu = args.local_rank if args.multi_gpu else (
+        args.cuda_device if args.cuda_device is not None else args.local_rank
+    )
+    train(n_gpu, args)
